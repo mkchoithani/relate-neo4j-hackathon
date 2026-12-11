@@ -127,6 +127,10 @@ def resolve(db, symbol: str) -> list[dict]:
                  {"s": symbol, "dot": "." + symbol})
 
 
+def _plural(k: int, word: str) -> str:
+    return f"{k} {word}{'' if k == 1 else 's'}"
+
+
 def _need_one(db, symbol):
     hits = resolve(db, symbol)
     if not hits:
@@ -214,8 +218,9 @@ def impact(db, symbol: str, depth: int = 6) -> dict:
     return {"symbol": node["id"], "depth": depth,
             "affected_functions": code, "affected_modules": modules,
             "tests_to_run": tests,
-            "summary": f"{len(code)} functions in {len(modules)} modules depend on "
-                       f"{node['id']}; {len(tests)} tests exercise it."}
+            "summary": f"{_plural(len(code), 'function')} in {_plural(len(modules), 'module')} "
+                       f"depend{'s' if len(code) == 1 else ''} on {node['id']}; "
+                       f"{_plural(len(tests), 'test')} exercise{'s' if len(tests) == 1 else ''} it."}
 
 
 def path_between(db, src: str, dst: str) -> dict:

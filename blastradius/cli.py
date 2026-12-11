@@ -21,6 +21,10 @@ def _print(data, as_json, fmt):
         fmt(data)
 
 
+def _n(k, word):
+    return f"{k} {word}{'' if k == 1 else 's'}"
+
+
 def _list(title, rows, key="id", extra=None):
     print(f"\n{title} ({len(rows)})")
     for r in rows:
@@ -102,9 +106,9 @@ def cmd_risk(a, db):
 
     def fmt(d):
         _list("Hotspots: most depended-on code", d["hotspots"],
-              extra=lambda r: f"{r['dependents']} dependents, {r['tests']} tests")
+              extra=lambda r: f"{_n(r['dependents'], 'dependent')}, {_n(r['tests'], 'test')}")
         _list("Untested, ranked by dependents", d["untested"],
-              extra=lambda r: f"{r['dependents']} dependents, {r['path']}:{r['line']}")
+              extra=lambda r: f"{_n(r['dependents'], 'dependent')}, {r['path']}:{r['line']}")
         _list("Never called (dead code or entry points)", d["unused"],
               extra=lambda r: f"{r['path']}:{r['line']}")
         print(f"\nImport cycles ({len(d['import_cycles'])})")

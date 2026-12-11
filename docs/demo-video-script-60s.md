@@ -1,6 +1,6 @@
 # Blast Radius: 60-second demo script
 
-**Length:** 60 seconds, about 140 words of narration (a calm 140 to 150 words per minute).
+**Length:** 60 seconds, about 130 words of narration, which leaves room to pause on the key numbers.
 **Format:** screen recording with voice-over. All output shown is real output from the demo app.
 For the full 3-minute version, see [demo-video-script.md](demo-video-script.md).
 

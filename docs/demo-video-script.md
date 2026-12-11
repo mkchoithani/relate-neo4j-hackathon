@@ -219,8 +219,8 @@ Relate features: variable-length paths · shortestPath · EXISTS subqueries
 
 ## If you need a 60-second cut
 
-Keep Scenes 1, 4 (impact only), 5 (`round_cents` only), 7 (with no optional beat) and 9.
-Trim the narration to the first sentence of each.
+A complete 60-second script, with its own timings and narration, is in
+[demo-video-script-60s.md](demo-video-script-60s.md).
 
 ## Recording tips
 

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blast-radius": {
+      "command": "blast",
+      "args": ["--db", ".blast/graph.rl", "mcp"]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# GitHub Actions: run only the tests a pull request can affect.
+# Copy to .github/workflows/blast-radius.yml in your repo.
+name: affected-tests
+on: pull_request
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest git+https://github.com/mkchoithani/relate-neo4j-hackathon
+      - run: blast index .
+      - name: Pick tests from the graph
+        run: |
+          blast --json tests --git origin/${{ github.base_ref }} > affected.json
+          python -c "import json;d=json.load(open('affected.json'));print(f\"{d['selected']}/{d['total_tests']} tests selected\")"
+          echo "ARGS=$(python -c "import json;print(' '.join(json.load(open('affected.json'))['pytest_args']))")" >> $GITHUB_ENV
+      - name: Run them (falls back to the full suite if nothing matched)
+        run: pytest ${ARGS:-}

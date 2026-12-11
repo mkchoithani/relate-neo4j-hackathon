@@ -68,7 +68,12 @@ def load(path: str, cg: CodeGraph, repo_root: str) -> dict:
     db.execute("CREATE FULLTEXT INDEX symbol_text IF NOT EXISTS "
                "FOR (n:Function|Class) ON EACH [n.name, n.doc]")
 
-    db.execute("CREATE (:Repo {root: $root})", {"root": os.path.abspath(repo_root)})
+    # Store the repo root relative to the working directory when it is inside it, so a
+    # committed graph file has no machine-specific paths and works from any clone.
+    rel = os.path.relpath(os.path.abspath(repo_root))
+    root = os.path.abspath(repo_root) if rel.startswith("..") else rel
+    db.execute("CREATE (:Repo {root: $root, name: $name})",
+               {"root": root, "name": os.path.basename(os.path.abspath(repo_root))})
     for rows in _batches(cg.modules):
         db.execute("UNWIND $rows AS r CREATE (m:Module) SET m = r", {"rows": rows})
     for rows in _batches(cg.classes):
@@ -141,6 +146,11 @@ def _seed_ids(db, node_id: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # questions
 # --------------------------------------------------------------------------- #
+def repo_root(db) -> str:
+    """Absolute repo root (relative roots resolve against the working directory)."""
+    return os.path.abspath(_rows(db, "MATCH (r:Repo) RETURN r.root AS root")[0]["root"])
+
+
 def summary(db) -> dict:
     counts = {r["label"]: r["n"] for r in _rows(
         db, "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS n")}
@@ -293,7 +303,7 @@ def context(db, symbol: str) -> dict:
     props = _rows(db, "MATCH (n {id: $id}) RETURN n.id AS id, labels(n) AS labels, "
                       "n.path AS path, n.line AS line, n.end_line AS end_line, n.doc AS doc",
                   {"id": node["id"]})[0]
-    root = _rows(db, "MATCH (r:Repo) RETURN r.root AS root")[0]["root"]
+    root = repo_root(db)
     source = None
     if props["path"] and props["line"]:
         try:

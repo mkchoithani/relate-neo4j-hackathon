@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
 *.egg-info/
-.blast/
 .pytest_cache/
+# graphs you build locally; the demo graph in data/ is committed on purpose
+.blast/

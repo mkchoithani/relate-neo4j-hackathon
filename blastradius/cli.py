@@ -83,8 +83,7 @@ def cmd_path(a, db):
 def cmd_tests(a, db):
     files = a.files
     if a.git:
-        root = graph._rows(db, "MATCH (r:Repo) RETURN r.root AS root")[0]["root"]
-        out = subprocess.run(["git", "-C", root, "diff", "--name-only", a.git],
+        out = subprocess.run(["git", "-C", graph.repo_root(db), "diff", "--name-only", a.git],
                              capture_output=True, text=True, check=True).stdout
         files = [f for f in out.split() if f.endswith(".py")]
 
@@ -133,8 +132,8 @@ def cmd_query(a, db):
 
 
 def cmd_viz(a, db):
-    root = graph._rows(db, "MATCH (r:Repo) RETURN r.root AS root")[0]["root"]
-    html = viz.render(graph.export_view(db), os.path.basename(root))
+    name = graph._rows(db, "MATCH (r:Repo) RETURN r.name AS name")[0]["name"]
+    html = viz.render(graph.export_view(db), name)
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"Wrote {a.out}; open it in a browser.")

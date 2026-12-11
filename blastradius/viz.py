@@ -31,7 +31,8 @@ canvas{flex:1;min-width:0;display:block;cursor:grab}
 <canvas id="c"></canvas>
 <script>
 const G=__DATA__;
-const byId=new Map(G.nodes.map((n,i)=>[n.id,Object.assign(n,{i,x:Math.cos(i)*300*Math.random()+0,y:Math.sin(i)*300*Math.random(),vx:0,vy:0})]));
+let seed=42;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};  // same layout every time
+const byId=new Map(G.nodes.map((n,i)=>[n.id,Object.assign(n,{i,x:Math.cos(i)*300*rnd(),y:Math.sin(i)*300*rnd(),vx:0,vy:0})]));
 const E=G.edges.filter(e=>byId.has(e.s)&&byId.has(e.t)).map(e=>({...e,a:byId.get(e.s),b:byId.get(e.t)}));
 const inbound=new Map();E.filter(e=>e.type==='CALLS').forEach(e=>(inbound.get(e.t)||inbound.set(e.t,[]).get(e.t)).push(e.s));
 const methods=new Map();E.filter(e=>e.type==='HAS_METHOD').forEach(e=>(methods.get(e.s)||methods.set(e.s,[]).get(e.s)).push(e.t));
@@ -61,12 +62,15 @@ function draw(){cx.clearRect(0,0,W,H);const s=getComputedStyle(document.body),co
  cx.globalAlpha=1}
 function fit(){const N=G.nodes;if(!N.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const n of N){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)}
  sc=Math.min(cv.clientWidth/(x1-x0+160),cv.clientHeight/(y1-y0+80),2);ox=-(x0+x1)/2*sc;oy=-(y0+y1)/2*sc}
-let t=0;(function loop(){if(t<600){step();if(++t%60===0&&!userMoved)fit()}draw();requestAnimationFrame(loop)})();let userMoved=false;
+let userMoved=false;for(let t=0;t<600;t++)step();fit();  // settle the layout before the first frame
+(function loop(){draw();requestAnimationFrame(loop)})();
 let drag=null;cv.onmousedown=e=>{userMoved=true;drag={x:e.clientX,y:e.clientY,ox,oy,moved:false}};
 addEventListener('mousemove',e=>{if(!drag)return;ox=drag.ox+(e.clientX-drag.x);oy=drag.oy+(e.clientY-drag.y);if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>3)drag.moved=true});
 addEventListener('mouseup',e=>{if(drag&&!drag.moved){const r=cv.getBoundingClientRect();let best=null,bd=1e9;for(const n of G.nodes){const [x,y]=T(n.x,n.y),dx=x/devicePixelRatio-(e.clientX-r.left),dy=y/devicePixelRatio-(e.clientY-r.top),d=dx*dx+dy*dy;if(d<bd){bd=d;best=n}}
  if(best&&bd<200)pick(best);else{sel=null;hit=new Map()}}drag=null});
 cv.onwheel=e=>{e.preventDefault();userMoved=true;sc*=e.deltaY<0?1.1:1/1.1};
+function fromHash(){const q=decodeURIComponent(location.hash.slice(1));if(!q)return;const n=G.nodes.find(n=>n.id===q)||G.nodes.find(n=>n.id.endsWith('.'+q));if(n){document.getElementById('q').value=q;pick(n)}}
+addEventListener('hashchange',fromHash);fromHash();
 document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase();if(!q)return;const n=G.nodes.find(n=>n.id.toLowerCase().endsWith(q))||G.nodes.find(n=>n.id.toLowerCase().includes(q));if(n){pick(n);userMoved=true;ox=-n.x*sc;oy=-n.y*sc}};
 </script></body></html>"""
 

@@ -86,3 +86,9 @@ blast tests shop/tax.py
 - Paste commands rather than typing them; there's no time for live typing.
 - Speed up the agent shot (1.5x to 2x) if it runs long, but hold the final answer on screen for 2 seconds.
 - Highlight the three numbers that carry the story: **13 functions**, **0 tests**, **2 of 5**.
+
+## Rendered version
+
+`python scripts/make_demo_video.py` builds this 60-second cut as `blast-radius-demo.mp4` (1080p,
+narrated, subtitled) from real command output. It needs macOS (`say`), ffmpeg, Google Chrome and
+`pip install pillow`.
